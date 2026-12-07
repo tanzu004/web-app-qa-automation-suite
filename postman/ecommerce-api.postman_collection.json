@@ -1,0 +1,111 @@
+{
+  "info": {
+    "name": "ShopDemo E-Commerce API Tests",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://127.0.0.1:4173" }
+  ],
+  "item": [
+    {
+      "name": "POST Login - Valid (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+              "pm.test('Returns session token', () => pm.expect(pm.response.json().token).to.be.a('string'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"username\":\"standard_user\",\"password\":\"secret_pass\"}" },
+        "url": "{{baseUrl}}/api/login"
+      }
+    },
+    {
+      "name": "POST Login - Invalid (401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 401', () => pm.response.to.have.status(401));",
+              "pm.test('Returns error message', () => pm.expect(pm.response.json().message).to.include('Invalid'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"username\":\"bad\",\"password\":\"bad\"}" },
+        "url": "{{baseUrl}}/api/login"
+      }
+    },
+    {
+      "name": "GET Products (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+              "pm.test('Products array is non-empty', () => pm.expect(pm.response.json().products.length).to.be.above(0));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/products"
+      }
+    },
+    {
+      "name": "POST Checkout - Missing Fields (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 400', () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"name\":\"\",\"address\":\"\",\"zip\":\"\",\"items\":[]}" },
+        "url": "{{baseUrl}}/api/checkout"
+      }
+    },
+    {
+      "name": "POST Checkout - Valid Order (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+              "pm.test('Order is confirmed', () => pm.expect(pm.response.json().status).to.eql('CONFIRMED'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\":\"Tanzeel Hashmi\",\"address\":\"MG Road\",\"zip\":\"560001\",\"items\":[{\"id\":\"p1\",\"price\":89.99}]}"
+        },
+        "url": "{{baseUrl}}/api/checkout"
+      }
+    }
+  ]
+}
